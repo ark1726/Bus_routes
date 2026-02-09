@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Path Atlas - NASC Bus Finder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            background-color: #f0f4f8; 
+            color: #1a1a1a; 
+        }
+        
+        /* --- Unique Header with Rounded Depth --- */
+        .page-header {
+            background: #ffffff;
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            box-shadow: 0 15px 35px rgba(0, 51, 102, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+        .logo { height: 85px; margin-bottom: 10px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+        .college-title-main { font-size: 1.8em; font-weight: 800; color: #003366; margin: 0; line-height: 1.1; }
+        .college-title-sub { font-size: 0.9em; color: #5f6368; font-weight: 600; margin-top: 8px; letter-spacing: 2px; text-transform: uppercase; }
+
+        /* --- Catchy Floating Badge --- */
+        .developer-badge {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 20px;
+            padding: 6px 18px;
+            background: linear-gradient(135deg, #003366, #007bff);
+            color: #ffffff;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(0, 51, 102, 0.3);
+            border: 2px solid rgba(255,255,255,0.1);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .developer-badge:hover { transform: scale(1.05); }
+
+        .container { max-width: 1000px; margin: 50px auto; padding: 0 20px; text-align: center; }
+        .main-title { font-size: 2.6em; font-weight: 800; color: #333; margin-bottom: 8px; letter-spacing: -1px; }
+        .subtitle { font-size: 1.1em; color: #70757a; margin-bottom: 50px; }
+
+        /* --- Route Card Grid --- */
+        .route-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 25px; 
+            text-align: left; 
+        }
+
+        /* --- Catchy Interactive Cards --- */
+        .route-card {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.02);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Gradient Accent Stripe */
+        .route-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 8px;
+            background: linear-gradient(to bottom, #003366, #007bff);
+        }
+
+        .route-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 51, 102, 0.12);
+            border-color: #007bff;
+        }
+
+        .route-no {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #003366;
+            width: 75px;
+            flex-shrink: 0;
+            opacity: 0.9;
+        }
+
+        .route-names { display: flex; flex-direction: column; }
+        .route-origin-en { font-weight: 700; font-size: 1.2rem; color: #222; }
+        .route-origin-ta { font-size: 1rem; color: #666; margin-top: 4px; font-weight: 500; }
+
+        @media (max-width: 768px) {
+            .page-header { border-bottom-left-radius: 30px; border-bottom-right-radius: 30px; padding: 20px; }
+            .college-title-main { font-size: 1.3em; }
+            .main-title { font-size: 2em; }
+            .route-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="page-header">
+        <img src="{{ url_for('static', filename='nasc logo.jpg') }}" alt="NASC Logo" class="logo">
+        <div class="college-title-container">
+            <h1 class="college-title-main">NANDHA ARTS AND SCIENCE COLLEGE</h1>
+            <p class="college-title-sub">(AUTONOMOUS), ERODE-52</p>
+            <div class="developer-badge">
+                © Developed by Department of AI, NASC
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="main-title">Bus Route Finder</h1>
+        <p class="subtitle">Quick access to all college bus schedules and arrival times.</p>
+
+        <div id="bus-route-list" class="route-grid">
+            </div>
+    </div>
+
+    <script>
+        const busRoutes = [
+            { "no": "10", "en": "Erode - VOC Park", "ta": "ஈரோடு - VOC பூங்கா" },
+            { "no": "12", "en": "Erode-Periyar nagar", "ta": "ஈரோடு-பெரியார் நகர்" },
+            { "no": "13", "en": "Erode - Kalai madu silai", "ta": "ஈரோடு - காளை மடு சிலை" },
+            { "no": "14", "en": "Othakadai-Ichipalayam", "ta": "ஒத்தக்கடை-இச்சிபாளையம்" },
+            { "no": "15", "en": "Erode-Edayankattuvalasu", "ta": "ஈரோடு-எடையங்காட்டுவலசு" },
+            { "no": "16", "en": "Poolampatti", "ta": "பூலாம்பட்டி" },
+            { "no": "18", "en": "Tiruchengode-Kollampatti", "ta": "திருச்செங்கோடு - கொல்லம்பட்டி" },
+            { "no": "19", "en": "Komarapalayam-MGR Nagar", "ta": "குமாரபாளையம் - MGR நகர்" },
+            { "no": "21", "en": "Sivagiri-BS", "ta": "சிவகிரி - BS" },
+            { "no": "22", "en": "Tiruppur-Pooluvapatti", "ta": "திருப்பூர் - பூலுவப்பட்டி" },
+            { "no": "23", "en": "T.Chettipalayam", "ta": "T. செட்டிபாளையம்" },
+            { "no": "24", "en": "Nambiyur-Moonampalli", "ta": "நம்பியூர் - மூணாம்பள்ளி" },
+            { "no": "25", "en": "Kadathur", "ta": "கடத்தூர்" },
+            { "no": "27", "en": "Bhavani sagar -BS", "ta": "பவானி சாகர் - BS" },
+            { "no": "28", "en": "Sathy-Bungalaw pudhur", "ta": "சத்தி - பங்களா புதூர்" },
+            { "no": "29", "en": "KN Palayam", "ta": "கே.என்.பாளையம்" },
+            { "no": "30", "en": "Anthiyur-Maravapalayam", "ta": "அந்தியூர் - மரப்பாளையம்" },
+            { "no": "31", "en": "Govindapadi-Sathya nagar", "ta": "கோவிந்தபாடி - சத்யா நகர்" },
+            { "no": "32", "en": "Komarayanur", "ta": "கோமாரயனூர்" },
+            { "no": "33", "en": "Sankari - ICL", "ta": "சங்ககிரி - ICL" },
+            { "no": "34", "en": "Vellakovil - BS", "ta": "வெள்ளக்கோவில் - BS" },
+            { "no": "37", "en": "Nanjai Uthukuli", "ta": "நஞ்சை ஊத்துக்குளி" },
+            { "no": "38", "en": "Palliyuthu-Rattaisuttri palayam", "ta": "பள்ளியூத்து - இரட்டைசுற்றி பாளையம்" },
+            { "no": "39", "en": "Sankagiri-RS", "ta": "சங்ககிரி - RS" },
+            { "no": "40", "en": "Sankari-NBS", "ta": "சங்ககிரி - NBS" },
+            { "no": "41", "en": "Othakadai - Thaluvampalayam", "ta": "ஒத்தக்கடை - தளுவம்பாளையம்" },
+            { "no": "42", "en": "Gobi-Nanjagoundam palayam", "ta": "கோபி - நஞ்சகவுண்டம் பாளையம்" },
+            { "no": "43", "en": "Tiruppur Pushpa theatre", "ta": "திருப்பூர் புஷ்பா தியேட்டர்" },
+            { "no": "46", "en": "Gobi(PKR College)", "ta": "கோபி (PKR கல்லூரி)" },
+            { "no": "49", "en": "Cheriyampalayam", "ta": "சேரியம்பாளையம்" },
+            { "no": "50", "en": "Alukuli", "ta": "அலுகுளி" },
+            { "no": "91", "en": "Poolampatti - Nedunkulam", "ta": "பூலாம்பட்டி - நெடுங்குளம்" },
+            { "no": "95", "en": "Koduvai", "ta": "கொடுவாய்" },
+            { "no": "11", "en": "Gobi -BS", "ta": "கோபி - BS" },
+            { "no": "99", "en": "Dharapuram", "ta": "தாராபுரம்" },
+            { "no": "93", "en": "Sathy Market", "ta": "சத்தி மார்க்கெட்" },
+            { "no": "94", "en": "Mullipuram", "ta": "முள்ளிபுரம்" },
+            { "no": "45", "en": "Tiruppur - RS", "ta": "திருப்பூர் - RS" },
+            { "no": "74", "en": "Vellakovil-Sivanathapuram", "ta": "வெள்ளக்கோவில் - சிவநாதபுரம்" },
+            { "no": "72", "en": "Othakadai", "ta": "ஒத்தக்கடை" },
+            { "no": "73", "en": "Kavandapadi-salangapalayam", "ta": "கவுந்தப்பாடி - சலங்கப்பாளையம்" },
+            { "no": "75", "en": "Komarapalayam BS", "ta": "குமாரபாளையம் BS" },
+            { "no": "76", "en": "Sivagiri-Rangasamuthiram", "ta": "சிவகிரி - ரங்கசமுத்திரம்" },
+            { "no": "77", "en": "Mathur", "ta": "மாத்தூர்" },
+            { "no": "78", "en": "Sani Santhai", "ta": "சனி சந்தை" },
+            { "no": "79", "en": "Uthukuli - Kadaipalayam privu", "ta": "ஊத்துக்குளி - கடைப்பாளையம் பிரிவு" },
+            { "no": "96", "en": "Tiruppur-Santhi Theatre", "ta": "திருப்பூர் - சாந்தி தியேட்டர்" },
+            { "no": "82", "en": "Palladam", "ta": "பல்லடம்" },
+            { "no": "83", "en": "Boodhappadi", "ta": "பூதப்பாடி" },
+            { "no": "84", "en": "Nambiyur - Avarangadu", "ta": "நம்பியூர் - அவரங்காடு" },
+            { "no": "85", "en": "Appakudal", "ta": "அப்பக்கூடல்" },
+            { "no": "86", "en": "Valanaickanpalayam", "ta": "வாளநாயக்கன்பாளையம்" },
+            { "no": "88", "en": "Sevur", "ta": "சேவூர்" },
+            { "no": "90", "en": "Poomalur privu", "ta": "பூமலூர் பிரிவு" },
+            { "no": "67", "en": "Dharapuram", "ta": "தாராபுரம்" },
+            { "no": "47", "en": "Nallur-Nalligoundanpalayam", "ta": "நல்லூர் - நல்லிகவுண்டன்பாளையம்" },
+            { "no": "36", "en": "Tiruppur - Anupparpalayam", "ta": "திருப்பூர் - அனுப்பர்பாளையம்" },
+            { "no": "81", "en": "Tiruppur - Mummoorthi nagar", "ta": "திருப்பூர் - மும்மூர்த்தி நகர்" },
+            { "no": "87", "en": "Muthaiyan Kovil", "ta": "முத்தையன் கோவில்" }
+        ];
+
+        function displayRoutes() {
+            const listContainer = document.getElementById('bus-route-list');
+            listContainer.innerHTML = '';
+            busRoutes.forEach(route => {
+                const card = document.createElement('a');
+                card.className = 'route-card';
+                card.href = `/route/${route.no}`; 
+                card.innerHTML = `
+                    <div class="route-no">${route.no}</div>
+                    <div class="route-names">
+                        <span class="route-origin-en">${route.en}</span>
+                        <span class="route-origin-ta">${route.ta}</span>
+                    </div>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        displayRoutes();
+    </script>
+</body>
+</html>
